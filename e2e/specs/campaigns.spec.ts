@@ -10,7 +10,8 @@ test("an advertiser adds a simulated campaign to their license; others can't see
   const artistId = await userIdByEmail(artist.email);
   const [{ id: trackId }] = await sql<{ id: string }[]>`
     insert into tracks (creator_id, title, slug, genre, status, published_at, audio_key, audio_size_bytes, audio_format, audio_status)
-    values (${artistId}, 'Ad Song', 'ad-song', 'pop', 'published', now(), ${`${artistId}/x/a.wav`}, 10, 'wav', 'processing') returning id`;
+    -- Published a day ago: the catalog test, which runs next, expects its own tracks to be the newest.
+    values (${artistId}, 'Ad Song', 'ad-song', 'pop', 'published', now() - interval '1 day', ${`${artistId}/x/a.wav`}, 10, 'wav', 'processing') returning id`;
   const [{ id: splitVersionId }] = await sql<{ id: string }[]>`insert into split_versions (track_id, version) values (${trackId}, 1) returning id`;
   await sql`insert into split_shares (split_version_id, position, name, role, basis_points, is_lead, user_id, status, responded_at)
             values (${splitVersionId}, 0, 'Alice Music', 'producer', 10000, true, ${artistId}, 'accepted', now())`;
