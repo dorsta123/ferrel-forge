@@ -17,7 +17,10 @@ export async function addCampaignAction(licenseId: string, input: CampaignFormVa
     cities: Array.isArray(input?.cities) ? input.cities.filter((c): c is string => typeof c === "string").slice(0, 50) : [],
     size: str(input?.size),
   };
-  const result = await addCampaign(user.id, String(licenseId), values).catch(() => ({ ok: false as const, errors: { form: "Something went wrong. Please try again." } }));
+  const result = await addCampaign(user.id, String(licenseId), values).catch((err: unknown) => {
+    console.error("Adding a campaign failed", err);
+    return { ok: false as const, errors: { form: "Something went wrong. Please try again." } };
+  });
   if (result.ok) revalidatePath(`/licenses/${licenseId}`);
   return result;
 }

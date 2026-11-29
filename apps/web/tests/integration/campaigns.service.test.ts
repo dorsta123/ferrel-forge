@@ -1,6 +1,6 @@
 // Campaigns on a license (phase 6 part 1), with forged input.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { campaigns, db, eq, licenses, tracks } from "@ferrel/db";
+import { campaigns, db, eq, licenses, sql, tracks } from "@ferrel/db";
 import { addCampaign, licenseCampaigns, licenseForOwner } from "@/features/campaigns/service";
 import type { CampaignFormValues } from "@/features/campaigns/rules";
 import { createUsers, leadSplit, pgError, removeCreatedUsers, type TestUser } from "./support";
@@ -26,7 +26,7 @@ beforeAll(async () => {
       .returning({ id: licenses.id });
     return l.id;
   };
-  activeId = await make(new Date());
+  activeId = await make(new Date(Date.now() - 60_000)); // started a minute ago, whatever the clocks say
   endedId = await make(new Date("2020-01-01T00:00:00Z"));
 });
 afterAll(removeCreatedUsers);
@@ -46,7 +46,8 @@ describe("addCampaign", () => {
     expect(r).toEqual({ ok: true });
     const [c] = await licenseCampaigns(activeId);
     expect(c).toMatchObject({ name: "Winter drop", platform: "tiktok", cities: ["london", "paris"], size: "medium", simulated: true });
-    expect(c.startsOn).toBe(new Date().toISOString().slice(0, 10));
+    const [{ today }] = await db.execute<{ today: string }>(sql`select ((now() at time zone 'utc')::date)::text as today`);
+    expect(c.startsOn).toBe(today);
     const [row] = await db.select().from(campaigns).where(eq(campaigns.id, c.id));
     expect(row.externalId).toBe(`sim-tiktok-${c.id}`);
   });

@@ -24,6 +24,7 @@ export async function licenseForOwner(userId: string, licenseId: string) {
       endsAt: licenses.endsAt,
       rateMicros: licenses.rateMicros,
       active: isActive,
+      ended: sql<boolean>`${licenses.endsAt} <= now()`,
     })
     .from(licenses)
     .innerJoin(tracks, eq(tracks.id, licenses.trackId))
@@ -63,12 +64,13 @@ export async function addCampaign(userId: string, licenseId: string, input: Camp
   return db.transaction(async (tx): Promise<AddCampaignResult> => {
     // Lock the license: parallel requests can't slip past the per-license limit together.
     const [license] = await tx
-      .select({ id: licenses.id, platforms: licenses.platforms, cities: licenses.cities, active: isActive })
+      .select({ id: licenses.id, platforms: licenses.platforms, cities: licenses.cities, active: isActive, ended: sql<boolean>`${licenses.endsAt} <= now()` })
       .from(licenses)
       .where(and(eq(licenses.id, licenseId), eq(licenses.licenseeId, userId)))
       .for("update");
     if (!license) return fail("License not found.");
-    if (!license.active) return fail("This license has ended, so it can't get new campaigns.");
+    if (license.ended) return fail("This license has ended, so it can't get new campaigns.");
+    if (!license.active) return fail("This license hasn't started yet. Try again in a moment.");
 
     const check = validateCampaign(input, license);
     if (!check.ok) return check;
@@ -78,6 +80,9 @@ export async function addCampaign(userId: string, licenseId: string, input: Camp
 
     const id = randomUUID();
     const adapter = adapterFor(check.value.platform);
+    // The simulator only derives an id (no network). A real connector links a campaign that already
+    // exists in the advertiser's ad account (plan, decision 2) and must not call out while holding
+    // this lock, or a failed insert would leave a campaign on the platform with nothing pointing to it.
     const { externalId } = await adapter.createCampaign({ campaignId: id });
     await tx.insert(campaigns).values({
       id,

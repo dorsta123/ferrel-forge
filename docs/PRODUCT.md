@@ -138,7 +138,7 @@ Not yet decided. Answers become decision records.
 | 3 | ✅ **Advertiser accounts:** every signed-in account can license; company name and country asked once, at the first license ([034](decisions/034-licensing-basics.md)) | Stage 5 |
 | 4 | **Platform fee:** what cut of each invoice the marketplace keeps (even in test mode) | Stage 7 |
 | 5 | ✅ **License terms:** one plain-English standard license: paid ads on the chosen platforms and cities for the term; trim, loop, fade; no remixes, other uses, resale or transfer ([034](decisions/034-licensing-basics.md)) | Stage 5 |
-| 6 | **Exposure definition details:** does a 2-second scroll-past count? Minimum watch time per view? | Stage 6 |
+| 6 | ✅ A view counts after 2 seconds, each for at most the ad's length ([038](decisions/038-simulated-ad-platforms-and-exposure.md)). **Exposure definition details:** does a 2-second scroll-past count? Minimum watch time per view? | Stage 6 |
 | 7 | **Budget alerts:** notify advertisers when estimated monthly cost passes a limit they set? | Stage 7 |
 | 8 | **Unpaid invoices:** what happens if a saved card fails (retries, license suspended, artist still credited?) | Stage 7 |
 | 9 | **Copyright:** what stops uploads of music the artist doesn't own: report button + manual review, or more? | Before going public |

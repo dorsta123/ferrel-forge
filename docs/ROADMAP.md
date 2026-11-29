@@ -2,7 +2,7 @@
 
 **ferrel-forge** — a non-commercial music licensing marketplace for advertisers. Artists list tracks; advertisers license them for paid ads on Instagram, TikTok and Google/YouTube and pay monthly for metered **exposure** (views × seconds watched) at a rate set by a pricing model and locked per license. Ad platforms and market data are simulated. Must cost $0 to run (see [decision 001](decisions/001-non-commercial-zero-cost.md)). Full product definition: [PRODUCT.md](PRODUCT.md). The product was redefined on 2026-10-20 ([decision 016](decisions/016-metered-exposure-licensing.md)); phases 1–3 were built for the earlier "limited copies" model and mostly carry over.
 
-**Current:** Phase 5 — Licensing is **done** ([plan](plans/2026-11-13-phase-5-licensing.md)): rates per 1,000 exposure-seconds and licenses with locked rate, quote and terms ([034](decisions/034-licensing-basics.md)); a saved card (Stripe test mode or simulated) and master downloads ([035](decisions/035-cards-and-master-downloads.md)); contributor splits that everyone accepts, locked per license ([036](decisions/036-splits-in-practice.md)); licensed tracks protected and licenses extendable ([037](decisions/037-licensed-tracks-and-extensions.md)). Next: phase 6, the ad-platform simulator and daily exposure metering (to be planned).
+**Current:** Phase 6 — ad-platform simulator + metering ([plan](plans/2026-11-27-phase-6-metering.md)), in three parts. Part 1 is done: simulated Instagram, TikTok and Google/YouTube behind a real adapter interface, and advertisers add simulated campaigns to their licenses ([decision 038](decisions/038-simulated-ad-platforms-and-exposure.md)). Next: part 2, hourly metering and the exposure chart. Phase 5 (licensing) is complete.
 
 | Phase | Scope | Status |
 |---|---|---|
@@ -12,7 +12,7 @@
 | 3 | [Listings](phases/phase-3-listings.md) — tracks table, storage, secure upload, create/publish releases, explore + public pages | ✅ Done 2026-10-20 |
 | 4 | Audio — 15 s watermarked previews (creator picks the start; optional), waveform player, track length, listen links, cleanup of abandoned uploads | ✅ Done 2026-11-05 |
 | 5 | Licensing — contributors and percentage splits (invite links, everyone accepts); advertiser accounts; license flow (track, platforms, cities, term); rate and split locked per license (artist base rate until phase 8); card saved in Stripe test mode; license records; master download; replace phase 3's copies/supply with the new model | ✅ Done 2026-11-25 |
-| 6 | Ad simulator + metering — simulated Instagram/TikTok/Google behind a real adapter interface; campaigns linked to licenses; daily exposure-seconds by city | Not started |
+| 6 | Ad simulator + metering — simulated Instagram/TikTok/Google behind a real adapter interface; campaigns linked to licenses; daily exposure-seconds by city | ⏳ Part 1 of 3 done |
 | 7 | Billing + settlement — monthly invoices from exposure × locked rate, Stripe test-mode charges, double-entry ledger, automatic split to every contributor as each invoice is paid (Stripe Connect test-mode transfers), held balances, earnings pages | Not started |
 | 8 | Pricing model — city/country income, demand, culture, capped AI trend score; v1 formula then v2 ML on simulated history; artist custom rate + earnings forecast | Not started |
 | 9 | Extras — search, license PDFs, admin tools, profile/slug editing, optionally one real platform connector (sandbox) | Not started |

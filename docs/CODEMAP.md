@@ -18,7 +18,7 @@ Postgres (database)             RustFS (file storage: audio)
                                        │  browser uploads audio straight here
 apps/worker ── background jobs (phase 4 makes it do real work) ── Redis (job queue)
 
-packages/  ── shared code used by web and worker: db, storage, pricing, audio, queues
+packages/  ── shared code used by web and worker: db, storage, pricing, audio, queues, ad-platforms
 e2e/       ── browser tests
 docs/      ── what, why, how we work
 ```
@@ -109,6 +109,7 @@ apps/web/src/
 │   ├── audio-status/         the editor's live audio status and "Try again" (polls every 3 s while unsettled)
 │   ├── audio-upload/         uploading the master audio file
 │   ├── licensing/            licensing a track: rules, service (rate from the database, locked), license form, "My licenses", master download, extensions (extend.ts), when a license counts (active.ts)
+│   ├── campaigns/            a license's ad campaigns: rules (within the license), the license page's list and "Add simulated campaign"
 │   ├── splits/               contributor splits: rules (basis points), the lead's Contributors box, invite links, answers, "My splits", licensing readiness and locking
 │   ├── payments/             the saved card: mode (Stripe test / simulated), Stripe SetupIntent checks, card box on the license page
 │   ├── preview-settings/     the preview's start (waveform + slider) and on/off
@@ -150,6 +151,7 @@ packages/db/                database: tables, constants, migrations
 └── drizzle/                migrations: numbered SQL files, applied in order
 packages/storage/           file storage: upload links, file checks, buckets
 packages/pricing/           pure rate engine (placeholder until phase 8)
+packages/ad-platforms/      the ad-platform adapter interface + deterministic simulated Instagram, TikTok, Google (decision 038)
 packages/audio/             FFmpeg: pinned + SHA-256-verified binary (pnpm audio:fetch → .cache/ffmpeg),
                             runFfmpeg() + localInput(file, format) (safe runner), analyzeAudio() (exact length + waveform);
                             used by the worker. Server/worker only (FERREL_FFMPEG_DIR overrides the cache path)
@@ -173,6 +175,7 @@ docs/                       product, roadmap, workflow, plans, decisions, this m
 | `/licenses` | [app/licenses/page.tsx](../apps/web/src/app/licenses/page.tsx) | [features/licensing/service.ts](../apps/web/src/features/licensing/service.ts) | Signed-in accounts (their own licenses) |
 | `/splits` | [app/splits/page.tsx](../apps/web/src/app/splits/page.tsx) | [features/splits/respond.ts](../apps/web/src/features/splits/respond.ts) | Signed-in accounts (their own shares) |
 | `/splits/invite/<code>` | [app/splits/invite/[code]/page.tsx](../apps/web/src/app/splits/invite/[code]/page.tsx) | [features/splits/respond.ts](../apps/web/src/features/splits/respond.ts), [invite-code.ts](../apps/web/src/features/splits/invite-code.ts) | Whoever holds a live link (signs in first) |
+| `/licenses/<id>` | [app/licenses/[id]/page.tsx](../apps/web/src/app/licenses/[id]/page.tsx) | [features/campaigns/](../apps/web/src/features/campaigns/) | The licensee only (others: not found) |
 | `/licenses/<id>/master` (download) | [app/licenses/[id]/master/route.ts](../apps/web/src/app/licenses/[id]/master/route.ts) | [features/licensing/master-download.ts](../apps/web/src/features/licensing/master-download.ts), [storage download-url.ts](../packages/storage/src/download-url.ts) | The licensee, while the license is active |
 | `/dashboard/tracks/<id>` | [app/dashboard/tracks/[id]/page.tsx](../apps/web/src/app/dashboard/tracks/[id]/page.tsx) | [features/releases/](../apps/web/src/features/releases/), [features/audio-upload/](../apps/web/src/features/audio-upload/), [features/audio-status/](../apps/web/src/features/audio-status/), [features/preview-settings/](../apps/web/src/features/preview-settings/) | The track's owner only |
 | `/explore` | [app/explore/page.tsx](../apps/web/src/app/explore/page.tsx) | [features/catalog/](../apps/web/src/features/catalog/) | Everyone |
@@ -224,6 +227,7 @@ docs/                       product, roadmap, workflow, plans, decisions, this m
 | `creator_profiles` | Artist name, URL slug, bio. *Having a row = being a creator.* | [schema/creators.ts](../packages/db/src/schema/creators.ts) |
 | `tracks` | Title, slug, genre, BPM, key, status, the private base rate, audio file location, length, audio processing results (status, error, preview file and start, preview on/off, waveform — [decision 025](decisions/025-audio-result-columns.md)) | [schema/tracks.ts](../packages/db/src/schema/tracks.ts) |
 | `licenses`, `billing_profiles` | Each license (track, licensee, platforms, cities, term, dates, locked rate, quote, terms version); company name and country per account ([decision 034](decisions/034-licensing-basics.md)) | [schema/licenses.ts](../packages/db/src/schema/licenses.ts) |
+| `campaigns` | A license's ad campaigns: platform and its id for the campaign, cities, size, start day, simulated ([decision 038](decisions/038-simulated-ad-platforms-and-exposure.md)) | [schema/campaigns.ts](../packages/db/src/schema/campaigns.ts) |
 | `license_extensions` | Each extension of a license: days, previous end, new end (`licenses.extended_days` holds the total; [decision 037](decisions/037-licensed-tracks-and-extensions.md)) | [schema/licenses.ts](../packages/db/src/schema/licenses.ts) |
 | `split_versions`, `split_shares` | A track's numbered splits (the highest is in force) and each person's share: name, role, basis points, account once claimed, invite-code hash, answer ([decision 036](decisions/036-splits-in-practice.md)). Licenses point at the version they locked | [schema/splits.ts](../packages/db/src/schema/splits.ts) |
 | `payment_cards` | One card per account: provider, Stripe's customer and payment-method ids, brand, last 4 — never card numbers ([decision 035](decisions/035-cards-and-master-downloads.md)) | [schema/payments.ts](../packages/db/src/schema/payments.ts) |
@@ -263,6 +267,7 @@ docs/                       product, roadmap, workflow, plans, decisions, this m
 | "Add a payment card before licensing" / no card box | [payments/service.ts](../apps/web/src/features/payments/service.ts) (`savedCard`): with Stripe keys set, a simulated card doesn't count; the mode comes from `.env` ([payments/mode.ts](../apps/web/src/features/payments/mode.ts)) — live keys or only one key stop the page with an error |
 | "Unpublish" is greyed out / audio can't be replaced | The track has a license that hasn't ended ([licensing/active.ts](../apps/web/src/features/licensing/active.ts), rule in [releases/status.ts](../apps/web/src/features/releases/status.ts)); archive is still allowed ([decision 037](decisions/037-licensed-tracks-and-extensions.md)) |
 | "Extend" missing or refused | Only on an active license whose track is still published with usable audio, with a usable card, up to 5 years in total: [licensing/extend.ts](../apps/web/src/features/licensing/extend.ts) |
+| A campaign can't be added | Only on your active license, with its platforms and cities, at most 20: [campaigns/service.ts](../apps/web/src/features/campaigns/service.ts), rules in [campaigns/rules.ts](../apps/web/src/features/campaigns/rules.ts) |
 | "Not yet available to license" | Someone on the split in force hasn't accepted: the release editor's Contributors box shows who; the rule is [splits/readiness.ts](../apps/web/src/features/splits/readiness.ts) |
 | A split won't save | Totals must be exactly 100% ([splits/rules.ts](../apps/web/src/features/splits/rules.ts)); people who accepted can't be removed; a form from an older version is refused, reload ([splits/service.ts](../apps/web/src/features/splits/service.ts)) |
 | An invite link says expired | It was used, replaced by a newer link, or the split changed since: the lead makes a new one |

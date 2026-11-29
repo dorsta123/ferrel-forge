@@ -9,7 +9,7 @@ const day = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-US"
 export function CampaignList({ campaigns }: { campaigns: LicenseCampaign[] }) {
   if (campaigns.length === 0) return <p className="text-sm text-muted-foreground">No campaigns yet. Add the ad campaign that uses this track to start measuring its exposure.</p>;
   return (
-    <ul className="flex flex-col divide-y rounded-xl border" aria-label={`${campaigns.length} campaigns`}>
+    <ul className="flex flex-col divide-y rounded-xl border" aria-label={campaigns.length === 1 ? "1 campaign" : `${campaigns.length} campaigns`}>
       {campaigns.map((c) => (
         <li key={c.id} className="flex flex-col gap-1 p-3" data-testid="campaign">
           <div className="flex flex-wrap items-center gap-2">

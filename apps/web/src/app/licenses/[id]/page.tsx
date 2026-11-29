@@ -40,7 +40,7 @@ async function License({ params }: { params: PageProps<"/licenses/[id]">["params
   return (
     <>
       <header className="flex flex-col gap-1">
-        <p className="text-sm font-medium text-brand-text">{license.active ? "Active license" : "Ended license"}</p>
+        <p className="text-sm font-medium text-brand-text">{license.active ? "Active license" : license.ended ? "Ended license" : "Starts in a moment"}</p>
         <h1 className="font-display text-3xl font-bold tracking-tight break-words">{license.trackTitle}</h1>
         <p className="text-muted-foreground">by {license.artistName}</p>
         <p className="text-sm">

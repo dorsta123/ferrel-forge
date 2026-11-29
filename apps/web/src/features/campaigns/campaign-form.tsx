@@ -1,7 +1,6 @@
 "use client";
 
 // "Add simulated campaign": a campaign on one of the license's platforms, in some of its cities.
-import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { AD_PLATFORM_LABELS, CAMPAIGN_LIMITS, CAMPAIGN_SIZES, CAMPAIGN_SIZE_LABELS, CITIES, type AdPlatform } from "@ferrel/db/constants";
 import { FormField } from "@/components/form-field";
@@ -16,7 +15,6 @@ const choice = "flex cursor-pointer items-center gap-2 rounded-lg border px-3 py
 type Props = { licenseId: string; platforms: AdPlatform[]; cities: string[] };
 
 export function CampaignForm({ licenseId, platforms, cities }: Props) {
-  const router = useRouter();
   const start: CampaignFormValues = { name: "", platform: platforms[0], cities: [...cities], size: "medium" };
   const [values, setValues] = useState(start);
   const [errors, setErrors] = useState<CampaignErrors>({});
@@ -28,8 +26,7 @@ export function CampaignForm({ licenseId, platforms, cities }: Props) {
       const r = await addCampaignAction(licenseId, values);
       if (!r.ok) return setErrors(r.errors);
       setErrors({});
-      setValues(start);
-      router.refresh();
+      setValues(start); // the action's revalidatePath refreshes the list
     });
 
   const group = (id: string, legend: string, error: string | undefined, children: React.ReactNode) => (

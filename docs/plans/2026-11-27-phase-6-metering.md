@@ -8,9 +8,11 @@ An advertiser opens one of their licenses, adds a (simulated) ad campaign that u
 ## Three parts, one PR each (same lighter process as phase 5)
 | # | What | You can… |
 |---|---|---|
-| 1 | **Simulated ad platforms and campaigns.** A small `packages/ad-platforms` package: the adapter interface (create/list campaigns, read daily stats by city) and the simulated Instagram, TikTok and Google/YouTube. A license page (`/licenses/<id>`) with **Add simulated campaign**: platform (one of the license's), cities (some of the license's), size (small/medium/large), name | Open a license and add a campaign to it |
+| 1 ✅ | **Simulated ad platforms and campaigns.** A small `packages/ad-platforms` package: the adapter interface (create/list campaigns, read daily stats by city) and the simulated Instagram, TikTok and Google/YouTube. A license page (`/licenses/<id>`) with **Add simulated campaign**: platform (one of the license's), cities (some of the license's), size (small/medium/large), name | Open a license and add a campaign to it |
 | 2 | **Daily metering.** A worker job reads every running campaign's stats and records them in `exposure_daily` (license, campaign, day, city, views, exposure-seconds). The license page shows a day-by-day chart, a per-city table, totals and the estimated cost; the creator dashboard shows each track's exposure for the last 30 days | Watch exposure grow, and see where it came from |
 | 3 | **Hardening and demo.** Catch-up after the worker was down, safe re-runs, a demo seed (a campaign with 45 days of history, labelled demo data), the full journey as a browser test, a security review, docs | Phase 6 done |
+
+**Part 1 done (2026-11-29, [decision 038](../decisions/038-simulated-ad-platforms-and-exposure.md)):** the package, campaigns and the license page; a code review (7 small fixes) and a security check.
 
 ## How it works
 - **Adapter interface (part 1).** `createCampaign`, `listCampaigns`, `dailyStats(campaign, day) → rows of { city, views, exposureSeconds }`. A real connector later implements the same functions; nothing else changes ([017](../decisions/017-simulated-data.md)).
@@ -31,8 +33,8 @@ An advertiser opens one of their licenses, adds a (simulated) ad campaign that u
 4. **Seeing growth without waiting days.** Recommended: **hourly metering of today's partial numbers**, plus a **demo seed** with 45 days of labelled history. The alternative, a fake fast-forward clock, would bend real code paths.
 
 ## Acceptance criteria
-- [ ] An advertiser adds a simulated campaign to their active license; it must use the license's platforms and cities.
-- [ ] Nobody else can see or add campaigns to a license; ended licenses can't get new campaigns.
+- [x] An advertiser adds a simulated campaign to their active license; it must use the license's platforms and cities.
+- [x] Nobody else can see or add campaigns to a license; ended licenses can't get new campaigns.
 - [ ] Every hour the worker records exposure per campaign, day and city; running it again changes nothing; missing days are filled.
 - [ ] The license page shows the daily chart, per-city table, totals and estimated cost; all labelled simulated or estimated.
 - [ ] The creator dashboard shows each track's exposure for the last 30 days.
