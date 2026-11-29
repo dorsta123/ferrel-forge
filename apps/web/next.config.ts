@@ -10,7 +10,7 @@ try {
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
-  transpilePackages: ["@ferrel/db", "@ferrel/pricing", "@ferrel/queues", "@ferrel/storage"],
+  transpilePackages: ["@ferrel/ad-platforms", "@ferrel/db", "@ferrel/pricing", "@ferrel/queues", "@ferrel/storage"],
   turbopack: {
     rules: {
       "*.css": {

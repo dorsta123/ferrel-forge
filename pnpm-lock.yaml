@@ -181,6 +181,9 @@ importers:
       '@base-ui/react':
         specifier: ^1.9.0
         version: 1.9.0(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@ferrel/ad-platforms':
+        specifier: workspace:*
+        version: link:../../packages/ad-platforms
       '@ferrel/db':
         specifier: workspace:*
         version: link:../../packages/db
@@ -313,6 +316,16 @@ importers:
       '@types/node':
         specifier: ^20
         version: 20.19.43
+
+  packages/ad-platforms:
+    dependencies:
+      '@ferrel/db':
+        specifier: workspace:*
+        version: link:../db
+    devDependencies:
+      vitest:
+        specifier: ^5.0.5
+        version: 5.0.5(@types/node@26.6.5)(vite@8.3.4(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
 
   packages/audio:
     devDependencies:

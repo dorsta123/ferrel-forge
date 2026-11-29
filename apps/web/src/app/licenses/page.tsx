@@ -72,6 +72,9 @@ function LicenseCard({ license: l }: { license: MyLicense }) {
         <p className="text-sm text-muted-foreground">by {l.artistName}</p>
         <p className="text-sm">{l.platforms.map((p) => AD_PLATFORM_LABELS[p]).join(" · ")}</p>
         <p className="text-sm text-muted-foreground">{l.cities.map((c) => CITY_NAMES[c] ?? c).join(", ")}</p>
+        <Link href={`/licenses/${l.id}`} className="mt-1 w-fit text-sm font-medium text-brand-text hover:underline">
+          Campaigns and exposure
+        </Link>
       </div>
       <div className="flex shrink-0 flex-col gap-1 sm:items-end sm:text-right">
         <span className={active ? "text-sm font-medium text-brand-text" : "text-sm text-muted-foreground"}>{active ? "Active" : "Ended"}</span>
