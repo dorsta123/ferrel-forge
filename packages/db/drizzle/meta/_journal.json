@@ -120,6 +120,13 @@
       "when": 1795547355989,
       "tag": "0016_license_extensions",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1795971786147,
+      "tag": "0017_campaigns",
+      "breakpoints": true
     }
   ]
 }
